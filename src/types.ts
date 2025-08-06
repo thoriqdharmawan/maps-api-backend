@@ -18,6 +18,19 @@ export interface PlaceResult {
   longitude: number;
   google_maps_link: string;
   embed_url: string;
+  rating?: number;
+  rating_count?: number;
+  price_level?: string;
+  photos?: {
+    photo_url: string;
+    width?: number;
+    height?: number;
+    attribution?: {
+      author_name: string;
+      author_url: string;
+      source_url: string;
+    };
+  }[];
 }
 
 export interface GooglePlace {
