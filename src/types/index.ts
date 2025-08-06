@@ -7,7 +7,7 @@ export interface AskLocationBody {
 }
 
 export interface LLMResponse {
-  intent: "search_place" | "unknown";
+  intent: "search_place" | "greetings" | "unknown";
   query: string;
 }
 
@@ -45,6 +45,11 @@ export interface ValidationError {
 }
 
 export interface UnknownIntentResponse {
+  intent: string;
+  message: string;
+}
+
+export interface GreetingsResponse {
   intent: string;
   message: string;
 }

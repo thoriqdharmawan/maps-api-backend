@@ -1,9 +1,19 @@
-import type { PlaceResult, LLMResponse } from "../types";
+import type { PlaceResult } from "../types";
 import { ERROR_MESSAGES, INTENT_TYPES } from "../constants";
 import { LLMService } from "../services/llm.service";
 import { GoogleMapsService } from "../services/googleMaps.service";
 
+interface LLMResponse {
+  intent: "search_place" | "greetings" | "unknown";
+  query: string;
+}
+
 interface UnknownIntentResponse {
+  intent: string;
+  message: string;
+}
+
+interface GreetingsResponse {
   intent: string;
   message: string;
 }
@@ -32,14 +42,24 @@ export class IntentHandler {
     };
   }
 
+  static handleGreetingsIntent(intent: string): GreetingsResponse {
+    return {
+      intent,
+      message: ERROR_MESSAGES.GREETINGS_RESPONSE,
+    };
+  }
+
   static async routeIntent(
     intentAnalysis: LLMResponse
-  ): Promise<PlaceResult[] | UnknownIntentResponse> {
+  ): Promise<PlaceResult[] | UnknownIntentResponse | GreetingsResponse> {
     const { intent, query } = intentAnalysis;
 
     switch (intent) {
       case INTENT_TYPES.SEARCH_PLACE:
         return await this.handleSearchPlaceIntent(query);
+
+      case INTENT_TYPES.GREETINGS:
+        return this.handleGreetingsIntent(intent);
 
       case INTENT_TYPES.UNKNOWN:
       default:
@@ -51,7 +71,7 @@ export class IntentHandler {
 export class ChatHandler {
   static async processChat(
     prompt: string
-  ): Promise<PlaceResult[] | UnknownIntentResponse> {
+  ): Promise<PlaceResult[] | UnknownIntentResponse | GreetingsResponse> {
     const intentAnalysis = await LLMService.analyzeUserIntent(prompt);
     const result = await IntentHandler.routeIntent(intentAnalysis);
 
