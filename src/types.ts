@@ -7,7 +7,7 @@ export interface AskLocationBody {
 }
 
 export interface LLMResponse {
-  intent: "search_place" | "unknown";
+  intent: "search_place" | "greetings" | "unknown";
   query: string;
 }
 
