@@ -45,14 +45,26 @@ export interface ValidationError {
   error: string;
 }
 
-export interface UnknownIntentResponse {
+export interface ChatResponse {
   intent: string;
   message: string;
   ai_response: string;
+  data?: PlaceResult[] | null;
+  metadata?: {
+    query?: string;
+    results_count?: number;
+    timestamp?: string;
+  };
+}
+
+export interface UnknownIntentResponse {
+  intent: string;
+  message: string;
+  ai_response?: string;
 }
 
 export interface GreetingsResponse {
   intent: string;
   message: string;
-  ai_response: string;
+  ai_response?: string;
 }
