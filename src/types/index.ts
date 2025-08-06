@@ -9,6 +9,7 @@ export interface AskLocationBody {
 export interface LLMResponse {
   intent: "search_place" | "greetings" | "unknown";
   query: string;
+  response: string;
 }
 
 export interface PlaceResult {
@@ -47,9 +48,11 @@ export interface ValidationError {
 export interface UnknownIntentResponse {
   intent: string;
   message: string;
+  ai_response: string;
 }
 
 export interface GreetingsResponse {
   intent: string;
   message: string;
+  ai_response: string;
 }

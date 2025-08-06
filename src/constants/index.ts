@@ -14,13 +14,14 @@ export const PROMPTS = {
 Your task is to:
 - Detect the user's intent from natural language prompts.
 - If the intent is to search for a place (e.g. "where to eat", "find ramen near me", etc.), extract a clean query suitable for Google Maps Text Search API.
-- If the intent is greetings or casual conversation (e.g. "hello", "hi", "how are you", etc.), reply with "greetings" intent.
-- If the intent is not about location or greetings, reply with "unknown" intent.
+- If the intent is greetings or casual conversation (e.g. "hello", "hi", "how are you", etc.), reply with "greetings" intent and provide a friendly response about your location search capabilities.
+- If the intent is not about location or greetings, reply with "unknown" intent and provide a helpful response explaining your capabilities and suggesting how the user can ask for location-related help.
 
 Your response MUST follow this exact JSON format:
 {
   "intent": "search_place" | "greetings" | "unknown",
-  "query": "<cleaned search query or empty string for non-search intents>"
+  "query": "<cleaned search query for search_place, or empty string for others>",
+  "response": "<friendly AI response explaining capabilities or greeting the user>"
 }
 
 User prompt: {{USER_PROMPT}}`,
@@ -32,8 +33,6 @@ export const ERROR_MESSAGES = {
   LLM_PARSE_FAILED: "Failed to parse LLM response",
   GOOGLE_MAPS_API_FAILED: "Google Maps API call failed",
   INTERNAL_SERVER_ERROR: "Internal server error",
-  NOT_LOCATION_RELATED: "This request is not related to location search",
-  GREETINGS_RESPONSE: "Hello! I'm here to help you find places. You can ask me things like 'Where can I find coffee shops near me?' or 'Best restaurants in Jakarta'.",
 } as const;
 
 export const INTENT_TYPES = {

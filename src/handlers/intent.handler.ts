@@ -6,16 +6,17 @@ import { GoogleMapsService } from "../services/googleMaps.service";
 interface LLMResponse {
   intent: "search_place" | "greetings" | "unknown";
   query: string;
+  response?: string;
 }
 
 interface UnknownIntentResponse {
   intent: string;
-  message: string;
+  ai_response: string;
 }
 
 interface GreetingsResponse {
   intent: string;
-  message: string;
+  ai_response: string;
 }
 
 export class IntentHandler {
@@ -35,35 +36,47 @@ export class IntentHandler {
     return results;
   }
 
-  static handleUnknownIntent(intent: string): UnknownIntentResponse {
+  static handleUnknownIntent(
+    intent: string,
+    aiResponse?: string
+  ): UnknownIntentResponse {
+    const defaultMessage =
+      "I'm a location search assistant. I can help you find places like restaurants, shops, attractions, and more. Try asking me something like 'Where can I find good coffee in Jakarta?' or 'Best pizza places near me'.";
+
     return {
       intent,
-      message: ERROR_MESSAGES.NOT_LOCATION_RELATED,
+      ai_response: aiResponse || defaultMessage,
     };
   }
 
-  static handleGreetingsIntent(intent: string): GreetingsResponse {
+  static handleGreetingsIntent(
+    intent: string,
+    aiResponse?: string
+  ): GreetingsResponse {
+    const defaultMessage =
+      "Hello! 👋 I'm your friendly location search assistant. I can help you discover amazing places around you or anywhere in the world. Whether you're looking for restaurants, cafes, shopping centers, or tourist attractions, just ask me! For example, try 'Find sushi restaurants in Tokyo' or 'Coffee shops near Central Park'.";
+
     return {
       intent,
-      message: ERROR_MESSAGES.GREETINGS_RESPONSE,
+      ai_response: aiResponse || defaultMessage,
     };
   }
 
   static async routeIntent(
     intentAnalysis: LLMResponse
   ): Promise<PlaceResult[] | UnknownIntentResponse | GreetingsResponse> {
-    const { intent, query } = intentAnalysis;
+    const { intent, query, response } = intentAnalysis;
 
     switch (intent) {
       case INTENT_TYPES.SEARCH_PLACE:
         return await this.handleSearchPlaceIntent(query);
 
       case INTENT_TYPES.GREETINGS:
-        return this.handleGreetingsIntent(intent);
+        return this.handleGreetingsIntent(intent, response);
 
       case INTENT_TYPES.UNKNOWN:
       default:
-        return this.handleUnknownIntent(intent);
+        return this.handleUnknownIntent(intent, response);
     }
   }
 }
