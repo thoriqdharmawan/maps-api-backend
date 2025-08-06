@@ -12,6 +12,17 @@ export interface LLMResponse {
   response: string;
 }
 
+interface PhotoData {
+  photo_url: string;
+  width: number;
+  height: number;
+  attribution?: {
+    author_name: string;
+    author_url: string;
+    source_url: string;
+  };
+}
+
 export interface PlaceResult {
   name: string;
   address: string;
@@ -19,6 +30,23 @@ export interface PlaceResult {
   longitude: number;
   google_maps_link: string;
   embed_url: string;
+  rating?: number;
+  rating_count?: number;
+  price_level?: string;
+  photos?: PhotoData[];
+}
+
+interface AuthorAttribution {
+  displayName: string;
+  uri: string;
+  photoUri: string;
+}
+
+export interface GoogleMapsPhoto {
+  name: string;
+  widthPx: number;
+  heightPx: number;
+  authorAttributions: AuthorAttribution[];
 }
 
 export interface GooglePlace {
@@ -30,6 +58,7 @@ export interface GooglePlace {
     latitude: number;
     longitude: number;
   };
+  photos?: GoogleMapsPhoto[];
 }
 
 export interface GoogleMapsTextSearchResponse {
