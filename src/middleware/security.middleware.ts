@@ -41,19 +41,9 @@ export const apiKeyAuth = (req: Request, res: Response, next: NextFunction) => {
   const apiKey = req.headers["x-api-key"] as string;
   const validApiKey = process.env.API_KEY;
 
-  if (!validApiKey) {
-    console.warn("API_KEY not configured. API key authentication is disabled.");
-    return next();
-  }
-
-  if (apiKey) {
-    if (apiKey === validApiKey) {
-      return next();
-    } else {
-      return res.status(401).json({
-        error: "Invalid API key",
-      });
-    }
+  if (!validApiKey || apiKey !== validApiKey) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
   }
 
   next();
