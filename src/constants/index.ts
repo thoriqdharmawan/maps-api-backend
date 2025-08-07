@@ -2,6 +2,11 @@ export const APP_CONFIG = {
   PORT: 3001,
   LLM_MODEL: "mistral",
   MAX_PLACES_RESULT: 5,
+
+  MAX_REQUEST_SIZE: "10kb",
+  RATE_LIMIT_WINDOW: 15 * 60 * 1000, // 15 minutes
+  RATE_LIMIT_MAX_REQUESTS: 100,
+  RATE_LIMIT_MAX_REQUESTS_UNAUTH: 10,
 } as const;
 
 export const API_ENDPOINTS = {

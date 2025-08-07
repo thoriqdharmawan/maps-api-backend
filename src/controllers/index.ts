@@ -4,6 +4,7 @@ import type { AskLocationBody } from "../types";
 import { ERROR_MESSAGES } from "../constants";
 import { ChatHandler } from "../handlers/intent.handler";
 import { ValidationUtils } from "../utils";
+import SecurityMonitor from "../middleware/security.monitor";
 
 interface ApiError {
   error: string;
@@ -69,5 +70,42 @@ export class HealthController {
       timestamp: new Date().toISOString(),
       service: "maps-api-backend",
     });
+  }
+
+  static handleSecurityStatus(req: Request, res: Response): void {
+    const apiKey = req.headers["x-api-key"] as string;
+    const validApiKey = process.env.API_KEY;
+
+    if (!validApiKey || apiKey !== validApiKey) {
+      res.status(401).json({ error: "Unauthorized" });
+      return;
+    }
+
+    const monitor = SecurityMonitor.getInstance();
+    const metrics = monitor.getMetrics();
+    const alerts = monitor.getAlerts();
+
+    res.json({
+      status: "ok",
+      timestamp: new Date().toISOString(),
+      metrics,
+      alerts: alerts.slice(-10),
+      securityLevel: SecurityController.calculateSecurityLevel(metrics),
+    });
+  }
+}
+
+class SecurityController {
+  static calculateSecurityLevel(metrics: any): string {
+    const { totalRequests, rateLimitViolations, invalidApiKeys } = metrics;
+
+    if (totalRequests === 0) return "normal";
+
+    const violationRate =
+      (rateLimitViolations + invalidApiKeys) / totalRequests;
+
+    if (violationRate > 0.3) return "high";
+    if (violationRate > 0.1) return "medium";
+    return "normal";
   }
 }
